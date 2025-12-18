@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admin - Gestión</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>🛡️ Admin</h2>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="/admin" class="nav-item active">
+            <span class="icon">📊</span> Dashboard
+          </a>
+          <a href="/" class="nav-item">
+            <span class="icon">🏠</span> Landing
+          </a>
+          <a href="/dashboard" class="nav-item">
+            <span class="icon">👥</span> Cliente Demo
+          </a>
+          <a href="#" class="nav-item" onclick="logout()">
+            <span class="icon">🚪</span> Salir
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h1>Panel de Administrador</h1>
+          <div class="header-right">
+            <span class="user-name">Admin</span>
+            <button class="btn-logout">Salir</button>
+          </div>
+        </header>
+
+        <section class="stats-section">
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+              <h3>Ingresos Totales</h3>
+              <p class="stat-number" id="ingresos-totales">€0</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+              <h3>Total Clientes</h3>
+              <p class="stat-number" id="total-clientes">0</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">📞</div>
+            <div class="stat-content">
+              <h3>Promedio/Cliente</h3>
+              <p class="stat-number" id="promedio-cliente">€0</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+              <h3>Citas Completadas</h3>
+              <p class="stat-number" id="citas-completadas">0</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="citas-table-section">
+          <h2>Top Clientes (por ingresos)</h2>
+          <div class="table-wrapper">
+            <table class="citas-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Teléfono</th>
+                  <th>Citas</th>
+                  <th>Ingresos</th>
+                  <th>Última Cita</th>
+                </tr>
+              </thead>
+              <tbody class="admin-tbody">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 30px">
+                    Cargando...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="citas-table-section">
+          <h2>Todas las Citas</h2>
+          <div class="table-wrapper">
+            <table class="citas-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Servicio</th>
+                  <th>Precio</th>
+                  <th>Canal</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody class="all-citas-tbody">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 30px">
+                    Cargando...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

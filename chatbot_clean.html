@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatbot</title>
+    <link rel="stylesheet" href="./chatbot_style.css" />
+  </head>
+  <body>
+    <div class="chatbot-container">
+      <div class="chatbot-header">
+        <h1 id="nombreEmpresa">🤖 Cargando...</h1>
+        <p id="subtituloEmpresa">Tu asistente de IA</p>
+      </div>
+
+      <div class="chatbot-messages" id="mensajes">
+        <div class="loading-header">Cargando información de la empresa...</div>
+      </div>
+
+      <div class="chatbot-input-area">
+        <input
+          type="text"
+          id="mensajeInput"
+          placeholder="Escribe tu mensaje..."
+          autocomplete="off"
+          disabled
+        />
+        <button id="enviarBtn" disabled>Enviar</button>
+      </div>
+    </div>
+
+    <script nonce="IywAuQFoFTXeuKHvpCRHIYb1355TvX9VkEFJuLaVLjw=">
+      const mensajeInput = document.getElementById("mensajeInput");
+      const enviarBtn = document.getElementById("enviarBtn");
+      const mensajesDiv = document.getElementById("mensajes");
+      const nombreEmpresaEl = document.getElementById("nombreEmpresa");
+      const subtituloEmpresaEl = document.getElementById("subtituloEmpresa");
+
+      let empresaId = "6942cfe9b6e0951782d7b584"; // Cambia esto por un ID real de tu MongoDB
+      let nombreEmpresa = "";
+
+      // Cargar datos de la empresa
+      async function cargarEmpresa() {
+        try {
+          const response = await fetch(`/api/empresas/publica/${empresaId}`);
+          if (!response.ok) throw new Error("No se pudo cargar la empresa");
+
+          const data = await response.json();
+          nombreEmpresa = data.nombre || "BotsCitas";
+
+          // Actualizar header
+          nombreEmpresaEl.textContent = `🤖 ${nombreEmpresa}`;
+          subtituloEmpresaEl.textContent = "Tu asistente de IA";
+
+          // Limpiar mensajes previos
+          mensajesDiv.innerHTML = "";
+
+          // Mostrar mensaje de bienvenida
+          agregarMensaje(
+            `👋 ¡Hola! Soy el asistente de ${nombreEmpresa}. ¿En qué puedo ayudarte hoy?`,
+            "bot",
+          );
+
+          // Habilitar inputs
+          mensajeInput.disabled = false;
+          enviarBtn.disabled = false;
+          mensajeInput.focus();
+        } catch (error) {
+          console.error("Error al cargar empresa:", error);
+          nombreEmpresaEl.textContent = "🤖 BotsCitas";
+          agregarMensaje("⚠️ Error al cargar. Intenta de nuevo.", "bot");
+        }
+      }
+
+      async function enviarMensaje() {
+        const mensaje = mensajeInput.value.trim();
+
+        if (!mensaje) return;
+
+        // Mostrar mensaje del usuario
+        agregarMensaje(mensaje, "user");
+        mensajeInput.value = "";
+
+        // Mostrar indicador de carga
+        mostrarCarga();
+
+        try {
+          const response = await fetch("/api/chatbot/mensaje", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              empresaId: empresaId,
+              mensaje: mensaje,
+            }),
+          });
+
+          removerCarga();
+
+          if (!response.ok) {
+            throw new Error("Error en la respuesta del servidor");
+          }
+
+          const data = await response.json();
+
+          if (data.exito) {
+            agregarMensaje(data.respuesta, "bot");
+            mensajeInput.value = "";
+          } else {
+            agregarMensaje(
+              "Error: " + (data.error || "No se pudo procesar"),
+              "bot",
+            );
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          removerCarga();
+          agregarMensaje("Disculpa, hubo un error. Intenta de nuevo.", "bot");
+        }
+      }
+
+      function agregarMensaje(texto, tipo) {
+        const div = document.createElement("div");
+        div.className = `message ${tipo}`;
+        div.innerHTML = `<div class="message-content">${escapeHtml(texto)}</div>`;
+        mensajesDiv.appendChild(div);
+        mensajesDiv.scrollTop = mensajesDiv.scrollHeight;
+      }
+
+      function mostrarCarga() {
+        const div = document.createElement("div");
+        div.className = "message bot";
+        div.id = "loading-indicator";
+        div.innerHTML =
+          '<div class="loading"><span></span><span></span><span></span></div>';
+        mensajesDiv.appendChild(div);
+        mensajesDiv.scrollTop = mensajesDiv.scrollHeight;
+      }
+
+      function removerCarga() {
+        const loading = document.getElementById("loading-indicator");
+        if (loading) loading.remove();
+      }
+
+      function escapeHtml(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto;
+        return div.innerHTML;
+      }
+
+      // Event listeners
+      enviarBtn.addEventListener("click", enviarMensaje);
+      mensajeInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          enviarMensaje();
+        }
+      });
+
+      // Cargar empresa al iniciar
+      cargarEmpresa();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot IA - BotsCitas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 10px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.bot .message-content {
+            background: #e0e0e0;
+            color: #333;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input-area input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input-area button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .chat-input-area button:hover {
+            background: #764ba2;
+        }
+
+        .chat-input-area button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .loading {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .loading span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .loading span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🤖 ChatBot IA</h1>
+            <p>Asistente de soporte 24/7</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    ¡Hola! 👋 Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input 
+                type="text" 
+                id="chatInput" 
+                placeholder="Escribe tu pregunta..." 
+                autocomplete="off"
+            />
+            <button id="chatButton" onclick="enviarMensaje()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables
+        const chatMessages = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const chatButton = document.getElementById("chatButton");
+
+        // Obtener token del localStorage
+        function obtenerToken() {
+            return localStorage.getItem("token");
+        }
+
+        // Agregar mensaje a la UI
+        function agregarMensaje(tipo, texto) {
+            const messageDiv = document.createElement("div");
+            messageDiv.className = `message ${tipo}`;
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "message-content";
+            contentDiv.textContent = texto;
+
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Mostrar indicador de escritura
+        function mostrarEscribiendo() {
+            const messageDiv = document.createElement("div");
+            messageDiv.className = "message bot";
+            messageDiv.id = "escribiendo";
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "loading";
+            contentDiv.innerHTML = "<span></span><span></span><span></span>";
+
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Quitar indicador de escritura
+        function quitarEscribiendo() {
+            const elem = document.getElementById("escribiendo");
+            if (elem) {
+                elem.remove();
+            }
+        }
+
+        // Enviar mensaje
+        async function enviarMensaje() {
+            const mensaje = chatInput.value.trim();
+
+            if (!mensaje) {
+                alert("Por favor escribe un mensaje");
+                return;
+            }
+
+            const token = obtenerToken();
+
+            if (!token) {
+                agregarMensaje("bot", "❌ Error: No estás autenticado. Por favor inicia sesión.");
+                return;
+            }
+
+            // Agregar mensaje del usuario
+            agregarMensaje("user", mensaje);
+            chatInput.value = "";
+            chatButton.disabled = true;
+
+            // Mostrar indicador
+            mostrarEscribiendo();
+
+            try {
+                const response = await fetch("/api/chatbot/mensaje", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ mensaje }),
+                });
+
+                quitarEscribiendo();
+
+                if (!response.ok) {
+                    agregarMensaje("bot", "❌ Error: No se pudo procesar tu mensaje");
+                    return;
+                }
+
+                const data = await response.json();
+
+                console.log("Respuesta API:", data);
+
+                // ✅ IMPORTANTE: Extraer respuesta correctamente
+                let respuestaTexto = "";
+
+                if (data.respuesta) {
+                    respuestaTexto = String(data.respuesta).trim();
+                } else if (data.error) {
+                    respuestaTexto = `❌ Error: ${data.error}`;
+                } else {
+                    respuestaTexto = "No pude procesar tu mensaje";
+                }
+
+                // Validar que sea string
+                if (respuestaTexto === "[object Object]" || !respuestaTexto) {
+                    respuestaTexto = "Disculpa, tengo un problema técnico.";
+                }
+
+                agregarMensaje("bot", respuestaTexto);
+            } catch (error) {
+                quitarEscribiendo();
+                console.error("Error:", error);
+                agregarMensaje("bot", `❌ Error: ${error.message}`);
+            } finally {
+                chatButton.disabled = false;
+                chatInput.focus();
+            }
+        }
+
+        // Enter para enviar
+        chatInput.addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                enviarMensaje();
+            }
+        });
+
+        // Focus inicial
+        chatInput.focus();
+    </script>
+</body>
+</html>
